@@ -1,0 +1,15 @@
+# Pushing a tag such as v1.0.2, whose commit holds the two installers, publishes them as the newest release.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release create "$GITHUB_REF_NAME" KcargoExpress.apk KcargoExpress-Setup.exe --title "Kcargo Express ${GITHUB_REF_NAME#v}" --notes "SHA-256:"$'\n\n'"$(sha256sum KcargoExpress.apk KcargoExpress-Setup.exe | sed 's/^/    /')"
+        env:
+          GH_TOKEN: ${{ github.token }}
